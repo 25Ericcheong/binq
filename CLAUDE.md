@@ -138,6 +138,7 @@ All in `src/assets/images/menu/{bingsus,drinks,toppings,cookies,croffles}/`, jpg
     | Kumquat Jasmine | BINQ-46.JPG |
 
     Both shoots share the same orange-to-beige gradient backdrop, so these 9 blend seamlessly — no more tone mismatch between cards.
+  - **New flavours (Dec 2026):** Tiramisu 3.0 (replaces old Tiramisu — fixes the padded-photo issue), Apple Crumble Cheesecake, Strawberry Cheesecake; listed first in the Bingsu tab. Photos cropped from Rainey's poster art: square window aligned to the bottom so the poster title text is cut off. Each has `special: true` → a small "★ Special Menu" badge in the photo's top-left corner (rendered in `menu.vue`; remove the flag when they become regular menu items). Cheesecake toppings confirmed by Rainey; Tiramisu 3.0 reuses old Tiramisu toppings and prices are placeholders.
   - Matcha Crème Brulee: originally zoomed INTO just the bowl per an earlier ask, but Rainey later reversed that — it now uses the same full-tray framing as the rest (recropped from `FeedMe Menu/Bingsu/Matcha Creme Brulee Bingsu.png`, square window = full image width, `focus_y 0.604`, all 4 topping bowls visible).
   - **Tiramisu & Soybean Longan — no wider source exists.** Both live only as small, already-cropped, non-square JPGs (`tiramisu.jpg` 705×528, `soybean-longan.jpg` 791×593) with no larger/original version anywhere in `Binq Menu/` — cropping tighter was not an option. Fixed by **padding to square** instead: canvas sized to the wider dimension, original image centered, top/bottom bands filled with the image's own sampled edge color (sky-color for top, table-color for bottom) and the two seams softened with a small Gaussian blur band. This avoids cropping any more content away — do NOT try to "zoom out" these two by finding a tighter crop; there's nothing more to crop, only pad. If Rainey ever shares a proper wide/full-scene shot of these two flavors, replace this padded version outright rather than re-padding.
   - Multiple shot styles exist across `FeedMe Menu/Bingsu/` and `Rhyser Photoshoot V2/` — wide tray scenes, close-up action shots, static full-scene, group shots (multiple bowls in one frame, e.g. `BINQ-62.JPG` — not directly usable per-item but useful for confirming topping/color identification) — so eyeball each new photo before assuming a default crop is right. `Rhyser Photoshoot V2/` has 30 files (`BINQ-#.JPG`, unlabeled by flavor) — identify by matching visible toppings to `menu-items.ts`, not by mound color alone (e.g. Hoji Cha Cha and Roasted Soybean Oolong are both tan/brown).
@@ -248,7 +249,8 @@ Behold.so widget — feed ID `i4JCIdZM3CZgHNacmLAL`. Component: `src/components/
 ---
 
 ## Catering (`src/components/catering.vue`)
-Package details from `Catering Package.JPG` (gitignored). 4 event photos in `src/assets/images/catering/`. CTA links to Rainey's Microsoft Form for enquiries.
+Package details from `Catering Package.JPG` (gitignored). 4 event photos in `src/assets/images/catering/`.
+CTA links to Rainey's Microsoft Form for enquiries. (An on-page booking form + video slot was built Dec 2026 but held back at Rainey's request — saved as patch `binq-catering-form-SAVED-FOR-LATER.patch` / local branch `catering-form-saved`.)
 
 ---
 

@@ -12,6 +12,8 @@ interface MenuItemBase {
   priceSmall?: number;
   name: string;
   imageName: string;
+  // Shows a small "Special Menu" badge on the photo (e.g. limited-time flavours)
+  special?: boolean;
 }
 
 interface BingsuItem extends MenuItemBase {
@@ -124,7 +126,14 @@ watch(
                   :alt="item.name + ' — photo coming soon'"
                 />
               </div>
-              <picture v-else class="block w-full aspect-square rounded-xl overflow-hidden">
+              <div v-else class="relative">
+              <span
+                v-if="item.special"
+                class="absolute top-2 left-2 z-10 bg-orangebq text-creamwhitebq text-[10px] sm:text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full shadow-md"
+              >
+                ★ Special Menu
+              </span>
+              <picture class="block w-full aspect-square rounded-xl overflow-hidden">
                 <source :srcset="getImageUrl(item.imageName, 'menu', IMAGE_FOLDER[selectedType], true)" type="image/webp" />
                 <source :srcset="getImageUrl(item.imageName, 'menu', IMAGE_FOLDER[selectedType])" type="image/jpg" />
                 <img
@@ -136,6 +145,7 @@ watch(
                   @error="markImageFailed(item.imageName)"
                 />
               </picture>
+              </div>
             </div>
 
             <!-- Text -->
