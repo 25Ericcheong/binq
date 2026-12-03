@@ -4,6 +4,29 @@ export const OAT_MILK = "Oat Milk";
 
 export const MENU: Menu = {
   Bingsu: [
+    // Special menu flavours (Dec 2026) — listed first so they're the first thing people see.
+    // Prices are placeholders (prices aren't shown on the menu page) — confirm with Rainey.
+    {
+      price: 29,
+      name: "Tiramisu 3.0",
+      special: true,
+      imageName: "tiramisu-3",
+      recommendedToppings: ["Brown Sugar Jelly", "Chocolate Butter Crisp", "Mascarpone Cream"],
+    },
+    {
+      price: 30,
+      name: "Apple Crumble Cheesecake",
+      special: true,
+      imageName: "apple-crumble-cheesecake",
+      recommendedToppings: ["Hot Apple Filling", "Creme Brulee Cheesecake", "Butter Crumble"],
+    },
+    {
+      price: 30,
+      name: "Strawberry Cheesecake",
+      special: true,
+      imageName: "strawberry-cheesecake",
+      recommendedToppings: ["Fresh Strawberry", "Creme Brulee Cheesecake", "Butter Crumble", "Homemade Strawberry Sauce"],
+    },
     {
       price: 25.5,
       priceSmall: 18.5,
@@ -71,13 +94,6 @@ export const MENU: Menu = {
       name: "Kumquat Jasmine",
       imageName: "kumquat-jasmine",
       recommendedToppings: ["Nata De Coco", "Passionfruit Popping Boba", "Aiyu Jelly"],
-    },
-    {
-      price: 29,
-      priceSmall: 20.5,
-      name: "Tiramisu",
-      imageName: "tiramisu",
-      recommendedToppings: ["Brown Sugar Jelly", "Chocolate Butter Crisp", "Mascarpone Cream"],
     },
     {
       price: 26,
