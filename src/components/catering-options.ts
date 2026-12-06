@@ -59,6 +59,8 @@ export const FLAVOURS = [
   "Tiramisu",
   "Soya Bean",
 ];
+// Flavours that cost extra (shown with a * and a note).
+export const SURCHARGE_FLAVOURS = ["Tiramisu"];
 export const MAX_FLAVOURS = 2; // 1 included, 2nd flavour +RM250
 export const EXTRA_FLAVOUR_PRICE = 250;
 
@@ -103,9 +105,10 @@ export const CATERING_VIDEO_YOUTUBE_URL = "";
 export const CATERING_VIDEO_MP4 = "";
 
 // ── Booking form delivery ──────────────────────────────────────────────────
-// Free Web3Forms access key (get one at https://web3forms.com by entering
-// binqdessert@gmail.com — the key arrives by email). With a key, every
-// booking is emailed straight to that inbox. Without a key, the Submit
-// button opens the customer's own email app with everything pre-filled.
-export const WEB3FORMS_ACCESS_KEY = "";
+// Bookings are sent to a Telegram group (Iqbal + Shiyun) through a small
+// Google Apps Script "relay" that keeps the Telegram bot key private.
+// Setup guide + script: scripts/catering-telegram-relay.gs
+// Paste the Apps Script "Web app URL" (https://script.google.com/macros/s/…/exec) here.
+// While it's empty, Submit falls back to opening the customer's email app.
+export const TELEGRAM_RELAY_URL = "";
 export const CATERING_EMAIL = "binqdessert@gmail.com";

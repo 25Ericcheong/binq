@@ -15,8 +15,9 @@ import {
   PACKAGES,
   PAX_RANGES,
   STANDARD_SERVING_HOURS,
+  SURCHARGE_FLAVOURS,
   TOPPINGS,
-  WEB3FORMS_ACCESS_KEY,
+  TELEGRAM_RELAY_URL,
   type PaxRange,
 } from "@/components/catering-options";
 
@@ -97,7 +98,7 @@ function summary() {
     `Event type: ${form.eventType || "-"}`,
     `Guests: ${PAX_RANGES.find((r) => r.id === form.paxRange)?.label ?? "-"}`,
     `Package: ${packageSummary()}`,
-    `Flavour(s): ${form.flavours.join(", ")}` +
+    `Flavour(s): ${form.flavours.map((f) => (SURCHARGE_FLAVOURS.includes(f) ? `${f} (extra charge)` : f)).join(", ")}` +
       (form.flavours.length > 1 ? ` (extra flavour +${formatRM(EXTRA_FLAVOUR_PRICE)})` : ""),
     `Toppings: ${form.toppings.join(", ")}`,
     `How they heard of us: ${form.heardFrom || "-"}`,
@@ -112,8 +113,8 @@ async function submit() {
 
   const subject = `Catering enquiry — ${form.eventDate} (${form.name})`;
 
-  // No access key configured yet → fall back to the customer's email app.
-  if (!WEB3FORMS_ACCESS_KEY) {
+  // Relay not set up yet → fall back to the customer's email app.
+  if (!TELEGRAM_RELAY_URL) {
     window.location.href =
       `mailto:${CATERING_EMAIL}?subject=${encodeURIComponent(subject)}` +
       `&body=${encodeURIComponent(summary())}`;
@@ -121,23 +122,23 @@ async function submit() {
     return;
   }
 
+  // Send to the Google Apps Script relay, which posts it to the Telegram group.
+  // "no-cors" + text/plain is how browsers can post to Apps Script; the reply
+  // can't be read, so a sent request is treated as success.
   status.value = "sending";
   try {
-    const res = await fetch("https://api.web3forms.com/submit", {
+    await fetch(TELEGRAM_RELAY_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
-        access_key: WEB3FORMS_ACCESS_KEY,
-        subject,
-        from_name: "Binq Website — Catering",
-        ...(form.email ? { replyto: form.email, email: form.email } : {}),
         name: form.name,
+        subject,
         message: summary(),
         botcheck: form.botcheck,
       }),
     });
-    const data = await res.json();
-    status.value = data.success ? "sent" : "error";
+    status.value = "sent";
   } catch {
     status.value = "error";
   }
@@ -159,7 +160,7 @@ const chipClass = (on: boolean) =>
     <div v-if="status === 'sent'" class="text-center py-16">
       <p class="header-font font-extrabold text-4xl sm:text-5xl pb-4">Thank you! 🍧</p>
       <p class="text-lg max-w-xl mx-auto">
-        <template v-if="WEB3FORMS_ACCESS_KEY">
+        <template v-if="TELEGRAM_RELAY_URL">
           We've received your catering enquiry and will get back to you within
           2 working days.
         </template>
@@ -307,9 +308,10 @@ const chipClass = (on: boolean) =>
             class="rounded-full px-4 py-1.5 text-sm border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             :class="chipClass(form.flavours.includes(f))"
           >
-            {{ f }}
+            {{ f }}<span v-if="SURCHARGE_FLAVOURS.includes(f)"> *</span>
           </button>
         </div>
+        <p class="text-sm opacity-80 -mt-4 pb-6">* Extra charge applies.</p>
 
         <p :class="labelClass">
           Toppings *

@@ -94,7 +94,7 @@ const GALLERY = [
           Step 2 — Choose 1 Flavour
         </p>
         <p class="leading-relaxed">{{ FLAVOURS.join(" · ") }}</p>
-        <p class="text-sm opacity-80 pt-3">Add a 2nd flavour for RM250.</p>
+        <p class="text-sm opacity-80 pt-3">Add a 2nd flavour for RM250. Tiramisu has an extra charge.</p>
       </div>
 
       <div class="bg-darkorangebq rounded-2xl p-8">
