@@ -252,35 +252,34 @@ const chipClass = (on: boolean) =>
           </label>
         </div>
 
-        <!-- Packages for the chosen guest range (scroll sideways on phones) -->
-        <div v-if="needsPackage" class="pb-6">
+        <!-- Packages appear only after a guest range is picked -->
+        <p v-if="!form.paxRange" class="pb-6 text-sm opacity-80">
+          Choose the number of guests above to see the packages for your event.
+        </p>
+        <div v-else-if="needsPackage" class="pb-6">
           <p :class="labelClass">Pick a package *</p>
-          <p class="text-sm opacity-80 pb-2 md:hidden">Swipe to see all {{ visiblePackages.length }} packages →</p>
-          <div class="flex gap-4 overflow-x-auto snap-x pb-3 -mx-1 px-1 md:grid md:grid-cols-2 xl:grid-cols-4 md:overflow-visible">
+          <p class="text-sm opacity-90 pb-3">
+            Every package includes: {{ PACKAGE_INCLUDES.join(", ") }}.
+            <span class="font-semibold">{{ visiblePackages[0].mobileCart ? "Mobile cart included." : "Mobile cart not included." }}</span>
+          </p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
             <button
               v-for="p in visiblePackages"
               :key="p.name"
               type="button"
               @click="form.packageName = p.name"
               :aria-pressed="form.packageName === p.name"
-              class="snap-start shrink-0 w-[80%] md:w-auto text-left rounded-2xl bg-creamwhitebq text-darkorangebq overflow-hidden border-4 transition-colors flex flex-col"
+              class="text-left rounded-2xl bg-creamwhitebq text-darkorangebq overflow-hidden border-4 transition-colors flex flex-col"
               :class="form.packageName === p.name ? 'border-creamyellowbq shadow-xl' : 'border-transparent opacity-90 hover:opacity-100'"
             >
               <div class="flex items-center justify-between gap-2 px-4 py-2 bg-dullorangebq text-creamwhitebq">
                 <span class="font-bold text-lg">{{ formatRM(p.price) }}</span>
                 <span v-if="p.recommended" class="whitespace-nowrap text-[10px] font-bold uppercase tracking-wide bg-creamwhitebq text-orangebq rounded-full px-2 py-0.5">★ Recommended</span>
               </div>
-              <div class="p-4 flex flex-col gap-3 text-sm flex-1">
+              <div class="p-4 flex flex-col gap-2 text-sm flex-1">
                 <p class="header-font font-bold text-xl leading-tight">{{ p.name }}</p>
-                <p><span class="font-semibold">Serves:</span> {{ p.serves }}</p>
-                <div>
-                  <p class="font-semibold">Package includes:</p>
-                  <p>{{ PACKAGE_INCLUDES.join(", ") }}</p>
-                </div>
-                <p class="text-xs italic opacity-80 mt-auto">
-                  {{ p.mobileCart ? "Mobile cart included" : "Mobile cart not included" }}
-                </p>
-                <p v-if="form.packageName === p.name" class="font-bold">✓ Selected</p>
+                <p>{{ p.serves }}</p>
+                <p v-if="form.packageName === p.name" class="font-bold mt-auto pt-1">✓ Selected</p>
               </div>
             </button>
           </div>
