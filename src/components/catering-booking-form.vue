@@ -21,7 +21,7 @@ import {
   type PaxRange,
 } from "@/components/catering-options";
 
-const form = reactive({
+const blankForm = () => ({
   name: "",
   phone: "",
   email: "",
@@ -40,6 +40,7 @@ const form = reactive({
   // Hidden "honeypot" field — real people never see or fill it; spam bots do.
   botcheck: "",
 });
+const form = reactive(blankForm());
 
 // Only show the packages that match the chosen guest range.
 const visiblePackages = computed(() => PACKAGES.filter((p) => p.pax === form.paxRange));
@@ -144,6 +145,19 @@ async function submit() {
   }
 }
 
+// Thank-you screen buttons: start over with a blank form, or go back with
+// the last enquiry's details still filled in (e.g. if the email app didn't open).
+function newEnquiry() {
+  Object.assign(form, blankForm());
+  triedSubmit.value = false;
+  status.value = "idle";
+  document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
+}
+function editEnquiry() {
+  status.value = "idle";
+  document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
+}
+
 const inputClass =
   "w-full bg-creamwhitebq text-darkorangebq placeholder:text-darkorangebq/50 rounded-xl px-4 py-3 border-2 border-transparent focus:border-creamyellowbq focus:outline-none";
 const labelClass = "block font-semibold mb-2";
@@ -170,6 +184,18 @@ const chipClass = (on: boolean) =>
           <a :href="`mailto:${CATERING_EMAIL}`" class="underline font-semibold">{{ CATERING_EMAIL }}</a>.
         </template>
       </p>
+      <div class="flex flex-col items-center gap-4 pt-8">
+        <button
+          type="button"
+          @click="newEnquiry"
+          class="bg-creamwhitebq text-darkorangebq font-semibold rounded-full px-8 py-3 hover:opacity-90 transition-opacity"
+        >
+          Submit Another Enquiry →
+        </button>
+        <button type="button" @click="editEnquiry" class="text-sm underline opacity-90 hover:opacity-100">
+          ← Edit my last enquiry
+        </button>
+      </div>
     </div>
 
     <form v-else novalidate @submit.prevent="submit" class="space-y-8">
