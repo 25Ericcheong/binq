@@ -81,7 +81,7 @@ const GALLERY = [
         </div>
         <div class="pb-3">
           <p class="font-semibold">100 – 200 guests</p>
-          <p class="text-sm opacity-80">4 packages · from RM2,000, mobile cart included</p>
+          <p class="text-sm opacity-80">4 packages · RM2,500, mobile cart included</p>
         </div>
         <div class="pb-3">
           <p class="font-semibold">200+ guests</p>

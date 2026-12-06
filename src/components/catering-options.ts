@@ -45,8 +45,7 @@ export const PACKAGES: CateringPackage[] = [
     serves: "Approx. 180 bowls of bingsu (3 toppings of choice) + 100pcs croffle" },
   { name: "The More the Merrier!", price: 2500, pax: "100-200", mobileCart: true,
     serves: "Approx. 170 bowls of bingsu (3 toppings of choice) + 100pcs Mini Dubai Chewy Cookie" },
-  // ⚠️ Price shown as RM2,000 in Rainey's sheet — check whether it should be RM2,500 like the others in this range.
-  { name: "It's a Full House!", price: 2000, pax: "100-200", mobileCart: true, recommended: true,
+  { name: "It's a Full House!", price: 2500, pax: "100-200", mobileCart: true, recommended: true,
     serves: "Approx. 150 bowls of bingsu (3 toppings of choice) + 100pcs Mini Croffles + 100pcs Mini Dubai Chewy Cookie" },
 ];
 
