@@ -43,7 +43,7 @@ const GALLERY = [
           href="#book"
           class="inline-block self-start bg-creamwhitebq text-darkorangebq font-semibold body-font px-8 py-4 rounded-full hover:bg-creamyellowbq transition-colors duration-200"
         >
-          Enquire About Catering →
+          Register for Our Catering →
         </a>
 
         <div class="grid grid-cols-2 gap-4 mt-12 flex-1">
@@ -73,20 +73,11 @@ const GALLERY = [
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 body-font">
       <div class="bg-darkorangebq rounded-2xl p-8">
         <p class="font-semibold text-2xl xl:text-3xl pb-4 header-font">
-          Step 1 — Pick a Package
+          Step 1 — Choose Your Number of Pax
         </p>
-        <div class="pb-3">
-          <p class="font-semibold">50 – 100 guests</p>
-          <p class="text-sm opacity-80">4 packages · RM2,000</p>
-        </div>
-        <div class="pb-3">
-          <p class="font-semibold">100 – 200 guests</p>
-          <p class="text-sm opacity-80">4 packages · RM2,500, mobile cart included</p>
-        </div>
-        <div class="pb-3">
-          <p class="font-semibold">200+ guests</p>
-          <p class="text-sm opacity-80">Custom quote</p>
-        </div>
+        <p class="font-semibold pb-2">50 – 100 pax</p>
+        <p class="font-semibold pb-2">100 – 200 pax</p>
+        <p class="font-semibold pb-2">More than 200 pax</p>
       </div>
 
       <div class="bg-darkorangebq rounded-2xl p-8">
