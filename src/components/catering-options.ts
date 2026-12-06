@@ -105,10 +105,10 @@ export const CATERING_VIDEO_YOUTUBE_URL = "";
 export const CATERING_VIDEO_MP4 = "";
 
 // ── Booking form delivery ──────────────────────────────────────────────────
-// Bookings are sent to a Telegram group (Iqbal + Shiyun) through a small
-// Google Apps Script "relay" that keeps the Telegram bot key private.
-// Setup guide + script: scripts/catering-telegram-relay.gs
-// Paste the Apps Script "Web app URL" (https://script.google.com/macros/s/…/exec) here.
-// While it's empty, Submit falls back to opening the customer's email app.
-export const TELEGRAM_RELAY_URL = "";
+// Bookings go to HelloPagi, which saves each one under Tasks → Catering and
+// posts an Accept / Reject card to Binq's HelloPagi Telegram tasks group.
+// HelloPagi only accepts enquiries sent from binqdessert.com (and www.).
+// If HelloPagi can't be reached, Submit falls back to opening the customer's
+// email app, so no enquiry is lost. Set to "" to always use email.
+export const CATERING_ENQUIRY_URL = "https://hellopagi.com/webhook/catering-enquiry/binq";
 export const CATERING_EMAIL = "binqdessert@gmail.com";

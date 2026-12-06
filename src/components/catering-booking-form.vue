@@ -17,7 +17,7 @@ import {
   STANDARD_SERVING_HOURS,
   SURCHARGE_FLAVOURS,
   TOPPINGS,
-  TELEGRAM_RELAY_URL,
+  CATERING_ENQUIRY_URL,
   type PaxRange,
 } from "@/components/catering-options";
 
@@ -49,8 +49,10 @@ watch(() => form.paxRange, () => (form.packageName = ""));
 
 const formatRM = (n: number) => `RM${n.toLocaleString("en-MY")}`;
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent";
 const status = ref<Status>("idle");
+// True when the enquiry went out by the customer's email app instead of HelloPagi.
+const sentByEmail = ref(false);
 const triedSubmit = ref(false);
 
 // Don't allow booking a date in the past.
@@ -112,37 +114,53 @@ async function submit() {
   if (missing.value.length) return;
   if (form.botcheck) return; // silently drop bots
 
-  const subject = `Catering enquiry — ${form.eventDate} (${form.name})`;
-
-  // Relay not set up yet → fall back to the customer's email app.
-  if (!TELEGRAM_RELAY_URL) {
-    window.location.href =
-      `mailto:${CATERING_EMAIL}?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(summary())}`;
-    status.value = "sent";
+  if (!CATERING_ENQUIRY_URL) {
+    openEmail();
     return;
   }
 
-  // Send to the Google Apps Script relay, which posts it to the Telegram group.
-  // "no-cors" + text/plain is how browsers can post to Apps Script; the reply
-  // can't be read, so a sent request is treated as success.
+  // Send to HelloPagi, which files the booking and alerts the Telegram group.
   status.value = "sending";
   try {
-    await fetch(TELEGRAM_RELAY_URL, {
+    const res = await fetch(CATERING_ENQUIRY_URL, {
       method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: form.name,
-        subject,
-        message: summary(),
+        phone: form.phone,
+        email: form.email,
+        business_address: form.businessAddress,
+        venue: form.venue,
+        event_date: form.eventDate,
+        start_time: form.startTime,
+        end_time: form.endTime,
+        event_type: form.eventType,
+        guests: form.paxRange,
+        package: packageSummary(),
+        flavours: form.flavours,
+        toppings: form.toppings,
+        heard_from: form.heardFrom,
+        notes: form.notes,
         botcheck: form.botcheck,
       }),
     });
+    if (!res.ok) throw new Error(`HelloPagi answered ${res.status}`);
+    sentByEmail.value = false;
     status.value = "sent";
   } catch {
-    status.value = "error";
+    // HelloPagi unreachable or refused it: fall back to email so nothing is lost.
+    openEmail();
   }
+}
+
+// Open the customer's email app with the enquiry filled in.
+function openEmail() {
+  const subject = `Catering enquiry — ${form.eventDate} (${form.name})`;
+  window.location.href =
+    `mailto:${CATERING_EMAIL}?subject=${encodeURIComponent(subject)}` +
+    `&body=${encodeURIComponent(summary())}`;
+  sentByEmail.value = true;
+  status.value = "sent";
 }
 
 // Thank-you screen buttons: start over with a blank form, or go back with
@@ -174,7 +192,7 @@ const chipClass = (on: boolean) =>
     <div v-if="status === 'sent'" class="text-center py-16">
       <p class="header-font font-extrabold text-4xl sm:text-5xl pb-4">Thank you! 🍧</p>
       <p class="text-lg max-w-xl mx-auto">
-        <template v-if="TELEGRAM_RELAY_URL">
+        <template v-if="!sentByEmail">
           We've received your catering enquiry and will get back to you within
           2 working days.
         </template>
@@ -379,10 +397,6 @@ const chipClass = (on: boolean) =>
       <div>
         <p v-if="triedSubmit && missing.length" class="pb-4 font-semibold">
           Please fill in: {{ missing.join(", ") }}.
-        </p>
-        <p v-if="status === 'error'" class="pb-4 font-semibold">
-          Sorry, something went wrong sending your enquiry. Please try again, or
-          email us at <a :href="`mailto:${CATERING_EMAIL}`" class="underline">{{ CATERING_EMAIL }}</a>.
         </p>
         <button
           type="submit"
