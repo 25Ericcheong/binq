@@ -49,6 +49,7 @@ export const PACKAGES: CateringPackage[] = [
     serves: "Approx. 150 bowls of bingsu (3 toppings of choice) + 100pcs Mini Croffles + 100pcs Mini Dubai Chewy Cookie" },
 ];
 
+// Lists below match Rainey's Microsoft Form (Dec 2026).
 export const FLAVOURS = [
   "Roasted Soybean Oolong",
   "White Peach Oolong",
@@ -56,8 +57,10 @@ export const FLAVOURS = [
   "Thai Milk Tea",
   "Mango",
   "Tiramisu",
-  "Soybean",
+  "Soya Bean",
 ];
+export const MAX_FLAVOURS = 2; // 1 included, 2nd flavour +RM250
+export const EXTRA_FLAVOUR_PRICE = 250;
 
 export const TOPPINGS = [
   "Brown Sugar Jelly",
@@ -70,13 +73,16 @@ export const TOPPINGS = [
   "Nata De Coco",
   "Aiyu Jelly",
   "Red Bean",
-  "Butter Crisp",
+  "Butter Crisps",
   "Lotus Biscoff",
   "Cream Cheese",
-  "Taroball",
+  "Taroballs",
 ];
-
 export const MAX_TOPPINGS = 3;
+export const EXTRA_TOPPING_PRICE = 100;
+
+export const STANDARD_SERVING_HOURS = 3;
+export const EXTRA_HOUR_PRICE = 100;
 
 export const EVENT_TYPES = [
   "Wedding",

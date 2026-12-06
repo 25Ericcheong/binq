@@ -94,6 +94,7 @@ const GALLERY = [
           Step 2 — Choose 1 Flavour
         </p>
         <p class="leading-relaxed">{{ FLAVOURS.join(" · ") }}</p>
+        <p class="text-sm opacity-80 pt-3">Add a 2nd flavour for RM250.</p>
       </div>
 
       <div class="bg-darkorangebq rounded-2xl p-8">
@@ -101,6 +102,7 @@ const GALLERY = [
           Step 3 — Choose 3 Toppings
         </p>
         <p class="leading-relaxed">{{ TOPPINGS.join(" · ") }}</p>
+        <p class="text-sm opacity-80 pt-3">Extra toppings RM100 each.</p>
       </div>
     </div>
 

@@ -1,13 +1,20 @@
 <script setup lang="ts">
+// Catering booking form. Questions follow Binq's Microsoft Form (Dec 2026),
+// with the old "Number of Bowls" question replaced by the package picker.
 import { computed, reactive, ref, watch } from "vue";
 import {
   CATERING_EMAIL,
   EVENT_TYPES,
+  EXTRA_FLAVOUR_PRICE,
+  EXTRA_HOUR_PRICE,
+  EXTRA_TOPPING_PRICE,
   FLAVOURS,
+  MAX_FLAVOURS,
   MAX_TOPPINGS,
   PACKAGE_INCLUDES,
   PACKAGES,
   PAX_RANGES,
+  STANDARD_SERVING_HOURS,
   TOPPINGS,
   WEB3FORMS_ACCESS_KEY,
   type PaxRange,
@@ -17,14 +24,15 @@ const form = reactive({
   name: "",
   phone: "",
   email: "",
-  company: "",
-  eventType: "",
-  eventDate: "",
-  eventTime: "",
+  businessAddress: "",
   venue: "",
+  eventDate: "",
+  startTime: "",
+  endTime: "",
+  eventType: "",
   paxRange: "" as PaxRange | "",
   packageName: "",
-  flavour: "",
+  flavours: [] as string[],
   toppings: [] as string[],
   heardFrom: "",
   notes: "",
@@ -43,26 +51,30 @@ type Status = "idle" | "sending" | "sent" | "error";
 const status = ref<Status>("idle");
 const triedSubmit = ref(false);
 
-// Events need some lead time, so don't allow booking a date in the past.
+// Don't allow booking a date in the past.
 const today = new Date().toISOString().slice(0, 10);
 
 const missing = computed(() => {
   const m: string[] = [];
   if (!form.name.trim()) m.push("name");
-  if (!form.phone.trim()) m.push("phone number");
-  if (!/\S+@\S+\.\S+/.test(form.email)) m.push("a valid email");
-  if (!form.eventType) m.push("event type");
+  if (!form.phone.trim()) m.push("contact number");
+  if (form.email && !/\S+@\S+\.\S+/.test(form.email)) m.push("a valid email");
+  if (!form.venue.trim()) m.push("event location");
   if (!form.eventDate) m.push("event date");
-  if (!form.venue.trim()) m.push("venue / location");
+  if (!form.startTime) m.push("start time");
+  if (!form.endTime) m.push("end time");
   if (!form.paxRange) m.push("number of guests");
   if (needsPackage.value && !form.packageName) m.push("a package");
+  if (!form.flavours.length) m.push("a bingsu flavour");
+  if (!form.toppings.length) m.push("toppings");
   return m;
 });
 
-function toggleTopping(t: string) {
-  const i = form.toppings.indexOf(t);
-  if (i >= 0) form.toppings.splice(i, 1);
-  else if (form.toppings.length < MAX_TOPPINGS) form.toppings.push(t);
+// Tap-to-select chips with a maximum (used for flavours and toppings).
+function toggle(list: string[], item: string, max: number) {
+  const i = list.indexOf(item);
+  if (i >= 0) list.splice(i, 1);
+  else if (list.length < max) list.push(item);
 }
 
 function packageSummary() {
@@ -75,17 +87,19 @@ function packageSummary() {
 function summary() {
   return [
     `Name: ${form.name}`,
-    `Phone: ${form.phone}`,
-    `Email: ${form.email}`,
-    `Company / organisation: ${form.company || "-"}`,
-    `Event type: ${form.eventType}`,
+    `Contact number: ${form.phone}`,
+    `Email: ${form.email || "-"}`,
+    `Business address (invoicing): ${form.businessAddress || "-"}`,
+    `Event location: ${form.venue}`,
     `Event date: ${form.eventDate}`,
-    `Serving time: ${form.eventTime || "-"}`,
-    `Venue / location: ${form.venue}`,
+    `Start time: ${form.startTime}`,
+    `End time: ${form.endTime}`,
+    `Event type: ${form.eventType || "-"}`,
     `Guests: ${PAX_RANGES.find((r) => r.id === form.paxRange)?.label ?? "-"}`,
     `Package: ${packageSummary()}`,
-    `Flavour: ${form.flavour || "Not sure yet"}`,
-    `Toppings: ${form.toppings.length ? form.toppings.join(", ") : "Not sure yet"}`,
+    `Flavour(s): ${form.flavours.join(", ")}` +
+      (form.flavours.length > 1 ? ` (extra flavour +${formatRM(EXTRA_FLAVOUR_PRICE)})` : ""),
+    `Toppings: ${form.toppings.join(", ")}`,
     `How they heard of us: ${form.heardFrom || "-"}`,
     `Notes: ${form.notes || "-"}`,
   ].join("\n");
@@ -96,7 +110,7 @@ async function submit() {
   if (missing.value.length) return;
   if (form.botcheck) return; // silently drop bots
 
-  const subject = `Catering enquiry — ${form.eventType}, ${form.eventDate} (${form.name})`;
+  const subject = `Catering enquiry — ${form.eventDate} (${form.name})`;
 
   // No access key configured yet → fall back to the customer's email app.
   if (!WEB3FORMS_ACCESS_KEY) {
@@ -116,9 +130,8 @@ async function submit() {
         access_key: WEB3FORMS_ACCESS_KEY,
         subject,
         from_name: "Binq Website — Catering",
-        replyto: form.email,
+        ...(form.email ? { replyto: form.email, email: form.email } : {}),
         name: form.name,
-        email: form.email,
         message: summary(),
         botcheck: form.botcheck,
       }),
@@ -133,6 +146,11 @@ async function submit() {
 const inputClass =
   "w-full bg-creamwhitebq text-darkorangebq placeholder:text-darkorangebq/50 rounded-xl px-4 py-3 border-2 border-transparent focus:border-creamyellowbq focus:outline-none";
 const labelClass = "block font-semibold mb-2";
+const hintClass = "block text-sm font-normal opacity-80";
+const chipClass = (on: boolean) =>
+  on
+    ? "bg-creamwhitebq text-darkorangebq border-creamwhitebq"
+    : "border-creamwhitebq/60 hover:border-creamwhitebq";
 </script>
 
 <template>
@@ -157,7 +175,7 @@ const labelClass = "block font-semibold mb-2";
       <!-- Honeypot (hidden from humans) -->
       <input v-model="form.botcheck" type="checkbox" class="hidden" tabindex="-1" autocomplete="off" />
 
-      <!-- Section: About you -->
+      <!-- 1. About you -->
       <fieldset class="min-w-0">
         <legend class="header-font font-semibold text-2xl xl:text-3xl pb-4">1. About you</legend>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -166,47 +184,57 @@ const labelClass = "block font-semibold mb-2";
             <input id="cf-name" v-model="form.name" type="text" autocomplete="name" :class="inputClass" placeholder="Your full name" />
           </div>
           <div>
-            <label for="cf-phone" :class="labelClass">Phone (WhatsApp) *</label>
+            <label for="cf-phone" :class="labelClass">Contact number *</label>
             <input id="cf-phone" v-model="form.phone" type="tel" autocomplete="tel" :class="inputClass" placeholder="e.g. 012-345 6789" />
           </div>
           <div>
-            <label for="cf-email" :class="labelClass">Email *</label>
+            <label for="cf-email" :class="labelClass">Email <span class="font-normal opacity-80">(optional)</span></label>
             <input id="cf-email" v-model="form.email" type="email" autocomplete="email" :class="inputClass" placeholder="you@example.com" />
           </div>
           <div>
-            <label for="cf-company" :class="labelClass">Company / organisation</label>
-            <input id="cf-company" v-model="form.company" type="text" autocomplete="organization" :class="inputClass" placeholder="Optional" />
+            <label for="cf-address" :class="labelClass">
+              Business address <span class="font-normal opacity-80">(if required for invoicing)</span>
+            </label>
+            <input id="cf-address" v-model="form.businessAddress" type="text" autocomplete="street-address" :class="inputClass" placeholder="Optional" />
           </div>
         </div>
       </fieldset>
 
-      <!-- Section: Event -->
+      <!-- 2. Your event -->
       <fieldset class="min-w-0">
         <legend class="header-font font-semibold text-2xl xl:text-3xl pb-4">2. Your event</legend>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <label for="cf-type" :class="labelClass">Event type *</label>
-            <select id="cf-type" v-model="form.eventType" :class="inputClass">
-              <option value="" disabled>Select one</option>
-              <option v-for="t in EVENT_TYPES" :key="t" :value="t">{{ t }}</option>
-            </select>
+          <div class="sm:col-span-2">
+            <label for="cf-venue" :class="labelClass">Event location *</label>
+            <input id="cf-venue" v-model="form.venue" type="text" :class="inputClass" placeholder="Venue name and area, e.g. Glasshouse, Seputeh" />
           </div>
           <div>
             <label for="cf-date" :class="labelClass">Event date *</label>
             <input id="cf-date" v-model="form.eventDate" type="date" :min="today" :class="inputClass" />
           </div>
           <div>
-            <label for="cf-time" :class="labelClass">Serving start time</label>
-            <input id="cf-time" v-model="form.eventTime" type="time" :class="inputClass" />
+            <label for="cf-type" :class="labelClass">Event type <span class="font-normal opacity-80">(optional)</span></label>
+            <select id="cf-type" v-model="form.eventType" :class="inputClass">
+              <option value="">Select one</option>
+              <option v-for="t in EVENT_TYPES" :key="t" :value="t">{{ t }}</option>
+            </select>
           </div>
-          <div class="sm:col-span-2">
-            <label for="cf-venue" :class="labelClass">Venue / location *</label>
-            <input id="cf-venue" v-model="form.venue" type="text" :class="inputClass" placeholder="Venue name and area, e.g. Glasshouse, Seputeh" />
+          <div>
+            <label for="cf-start" :class="labelClass">Start time *</label>
+            <input id="cf-start" v-model="form.startTime" type="time" :class="inputClass" />
           </div>
+          <div>
+            <label for="cf-end" :class="labelClass">End time *</label>
+            <input id="cf-end" v-model="form.endTime" type="time" :class="inputClass" />
+          </div>
+          <p class="sm:col-span-2 text-sm opacity-80 -mt-2">
+            Standard serving time is {{ STANDARD_SERVING_HOURS }} hours. Additional serving hours:
+            {{ formatRM(EXTRA_HOUR_PRICE) }} per hour.
+          </p>
         </div>
       </fieldset>
 
-      <!-- Section: Package -->
+      <!-- 3. Package, flavour & toppings -->
       <fieldset class="min-w-0">
         <legend class="header-font font-semibold text-2xl xl:text-3xl pb-4">3. Choose your package</legend>
 
@@ -216,14 +244,14 @@ const labelClass = "block font-semibold mb-2";
             v-for="r in PAX_RANGES"
             :key="r.id"
             class="cursor-pointer rounded-full px-5 py-2 border-2 font-semibold transition-colors"
-            :class="form.paxRange === r.id ? 'bg-creamwhitebq text-darkorangebq border-creamwhitebq' : 'border-creamwhitebq/60 hover:border-creamwhitebq'"
+            :class="chipClass(form.paxRange === r.id)"
           >
             <input v-model="form.paxRange" type="radio" name="paxRange" :value="r.id" class="sr-only" />
             {{ r.label }}
           </label>
         </div>
 
-        <!-- Packages for the chosen guest range (scroll sideways on small screens) -->
+        <!-- Packages for the chosen guest range (scroll sideways on phones) -->
         <div v-if="needsPackage" class="pb-6">
           <p :class="labelClass">Pick a package *</p>
           <p class="text-sm opacity-80 pb-2 md:hidden">Swipe to see all {{ visiblePackages.length }} packages →</p>
@@ -237,7 +265,7 @@ const labelClass = "block font-semibold mb-2";
               class="snap-start shrink-0 w-[80%] md:w-auto text-left rounded-2xl bg-creamwhitebq text-darkorangebq overflow-hidden border-4 transition-colors flex flex-col"
               :class="form.packageName === p.name ? 'border-creamyellowbq shadow-xl' : 'border-transparent opacity-90 hover:opacity-100'"
             >
-              <div class="flex items-center justify-between px-4 py-2 bg-dullorangebq text-creamwhitebq">
+              <div class="flex items-center justify-between gap-2 px-4 py-2 bg-dullorangebq text-creamwhitebq">
                 <span class="font-bold text-lg">{{ formatRM(p.price) }}</span>
                 <span v-if="p.recommended" class="whitespace-nowrap text-[10px] font-bold uppercase tracking-wide bg-creamwhitebq text-orangebq rounded-full px-2 py-0.5">★ Recommended</span>
               </div>
@@ -257,48 +285,66 @@ const labelClass = "block font-semibold mb-2";
           </div>
         </div>
         <p v-else-if="form.paxRange === '200+'" class="pb-6 opacity-90">
-          For more than 200 guests we'll put together a custom package — tell us
-          about your event below and we'll send you a quote.
+          For more than 200 guests we'll put together a custom package — fill in
+          the rest of the form and we'll send you a quote.
         </p>
 
-        <p class="text-sm opacity-80 pb-4">Not sure about flavour or toppings yet? Leave them blank and we'll help you choose.</p>
-        <label for="cf-flavour" :class="labelClass">Flavour (choose 1)</label>
-        <select id="cf-flavour" v-model="form.flavour" :class="[inputClass, 'sm:max-w-sm mb-6']">
-          <option value="">Not sure yet</option>
-          <option v-for="f in FLAVOURS" :key="f" :value="f">{{ f }}</option>
-        </select>
+        <p :class="labelClass">
+          Bingsu flavour *
+          <span :class="hintClass">
+            Choose 1 — or 2 for an additional {{ formatRM(EXTRA_FLAVOUR_PRICE) }}
+            ({{ form.flavours.length }}/{{ MAX_FLAVOURS }} selected)
+          </span>
+        </p>
+        <div class="flex flex-wrap gap-2 pb-6">
+          <button
+            v-for="f in FLAVOURS"
+            :key="f"
+            type="button"
+            @click="toggle(form.flavours, f, MAX_FLAVOURS)"
+            :aria-pressed="form.flavours.includes(f)"
+            :disabled="!form.flavours.includes(f) && form.flavours.length >= MAX_FLAVOURS"
+            class="rounded-full px-4 py-1.5 text-sm border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            :class="chipClass(form.flavours.includes(f))"
+          >
+            {{ f }}
+          </button>
+        </div>
 
         <p :class="labelClass">
-          Toppings (choose up to {{ MAX_TOPPINGS }})
-          <span class="font-normal opacity-80">— {{ form.toppings.length }}/{{ MAX_TOPPINGS }} selected</span>
+          Toppings *
+          <span :class="hintClass">
+            Choose up to {{ MAX_TOPPINGS }} ({{ form.toppings.length }}/{{ MAX_TOPPINGS }} selected).
+            Extra toppings are {{ formatRM(EXTRA_TOPPING_PRICE) }} each — mention them in the notes below.
+          </span>
         </p>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="t in TOPPINGS"
             :key="t"
             type="button"
-            @click="toggleTopping(t)"
+            @click="toggle(form.toppings, t, MAX_TOPPINGS)"
             :aria-pressed="form.toppings.includes(t)"
             :disabled="!form.toppings.includes(t) && form.toppings.length >= MAX_TOPPINGS"
             class="rounded-full px-4 py-1.5 text-sm border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            :class="form.toppings.includes(t) ? 'bg-creamwhitebq text-darkorangebq border-creamwhitebq' : 'border-creamwhitebq/60 hover:border-creamwhitebq'"
+            :class="chipClass(form.toppings.includes(t))"
           >
             {{ t }}
           </button>
         </div>
       </fieldset>
 
-      <!-- Section: Anything else -->
+      <!-- 4. Anything else -->
       <fieldset class="min-w-0">
         <legend class="header-font font-semibold text-2xl xl:text-3xl pb-4">4. Anything else?</legend>
         <div class="grid grid-cols-1 gap-5">
           <div>
-            <label for="cf-heard" :class="labelClass">How did you hear about us?</label>
+            <label for="cf-heard" :class="labelClass">How did you hear about us? <span class="font-normal opacity-80">(optional)</span></label>
             <input id="cf-heard" v-model="form.heardFrom" type="text" :class="inputClass" placeholder="Instagram, a friend, an event…" />
           </div>
           <div>
-            <label for="cf-notes" :class="labelClass">Notes</label>
-            <textarea id="cf-notes" v-model="form.notes" rows="4" :class="inputClass" placeholder="Add-on flavours, extended serving hours, dietary needs, budget…"></textarea>
+            <label for="cf-notes" :class="labelClass">Notes <span class="font-normal opacity-80">(optional)</span></label>
+            <textarea id="cf-notes" v-model="form.notes" rows="4" :class="inputClass" placeholder="Extra toppings, extended serving hours, dietary needs, anything else…"></textarea>
           </div>
         </div>
       </fieldset>
