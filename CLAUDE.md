@@ -250,7 +250,11 @@ Behold.so widget — feed ID `i4JCIdZM3CZgHNacmLAL`. Component: `src/components/
 
 ## Catering (`src/components/catering.vue`)
 Package details from `Catering Package.JPG` (gitignored). 4 event photos in `src/assets/images/catering/`.
-CTA links to Rainey's Microsoft Form for enquiries. (An on-page booking form + video slot was built Dec 2026 but held back at Rainey's request — saved as patch `binq-catering-form-SAVED-FOR-LATER.patch` / local branch `catering-form-saved`.)
+- **On-page booking form (Dec 2026)** — `src/components/catering-booking-form.vue`, replacing the old link-out to the Microsoft Form; "Enquire" button scrolls to `#book`. Questions mirror Rainey's Microsoft Form (name, contact no., location, business address, date, start/end time, flavour ≤2, toppings ≤3), except "Number of Bowls" is replaced by the **package picker**: customer picks a guest range (50–100 / 100–200 / 200+) and only that range's 4 packages show (200+ = custom quote). Changing the range clears the chosen package.
+- **All settings live in `src/components/catering-options.ts`**: `PACKAGES` (8, from Rainey's package sheet — all RM2,000 for 50–100, RM2,500 for 100–200, mobile cart only included in 100–200), flavours/toppings (names match the MS Form), `SURCHARGE_FLAVOURS` (Tiramisu, shown with *), add-on prices (2nd flavour RM250, extra topping RM100, extra hour RM100), video slot, and `TELEGRAM_RELAY_URL`.
+- **Delivery = Telegram group (Iqbal + Shiyun)** via a Google Apps Script relay, `scripts/catering-telegram-relay.gs` (setup steps in its header). The bot token lives only in the script's Script Properties — **never put a Telegram bot token in the website code; the site is public.** The form posts with `mode: "no-cors"` + `text/plain` (the way browsers can post to Apps Script; the response is unreadable, so a sent request = success). While `TELEGRAM_RELAY_URL` is empty, Submit opens a pre-filled email to binqdessert@gmail.com instead.
+- Gotcha: each form section is a `<fieldset>`, which browsers size to its content by default — the sideways-scrolling package row made the phone page 1124px wide until `min-w-0` was added to the fieldsets. Keep it.
+- Video: set `CATERING_VIDEO_YOUTUBE_URL` or `CATERING_VIDEO_MP4` (file in `/static`, <15 MB). Both empty → "See How It Works" section hidden.
 
 ---
 

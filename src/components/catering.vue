@@ -1,41 +1,22 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { getImageUrl } from "@/util/image";
+import CateringBookingForm from "@/components/catering-booking-form.vue";
+import {
+  CATERING_VIDEO_MP4,
+  CATERING_VIDEO_YOUTUBE_URL,
+  FLAVOURS,
+  TOPPINGS,
+} from "@/components/catering-options";
 
-const FORM_URL =
-  "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=mKk5ErG2vkyh2G9Rl4Fy7-ROwO4FDyxImDecwMXjG4hUMVM2S1BVNlpVOUtMUjVYSDc5TjRJUlBEMy4u";
-
-const SIZES = [
-  { label: "Regular", detail: "Min. 140 bowls" },
-  { label: "Small", detail: "Min. 200 bowls" },
-  { label: "Petite", detail: "Min. 280 bowls" },
-];
-
-const FLAVOURS = [
-  "Roasted Soybean Oolong",
-  "White Peach Oolong",
-  "Kumquat Jasmine",
-  "Thai Milk Tea",
-  "Mango",
-  "Tiramisu",
-  "Soybean",
-];
-
-const TOPPINGS = [
-  "Brown Sugar Jelly",
-  "White Sugar Jelly",
-  "Peach Popping Boba",
-  "Passionfruit Popping Boba",
-  "Lychee Popping Boba",
-  "Water Chestnut Popping Boba",
-  "Soybean Mochi",
-  "Nata De Coco",
-  "Aiyu Jelly",
-  "Red Bean",
-  "Butter Crisp",
-  "Lotus Biscoff",
-  "Cream Cheese",
-  "Taroball",
-];
+// Turns any normal YouTube link (youtu.be/ID, youtube.com/watch?v=ID,
+// youtube.com/shorts/ID) into the embeddable form.
+const youtubeEmbedUrl = computed(() => {
+  const m = CATERING_VIDEO_YOUTUBE_URL.match(
+    /(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([\w-]{11})/
+  );
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0` : "";
+});
 
 const GALLERY = [
   { imageName: "catering-1", alt: "The Binq team at a catered Chinese New Year event" },
@@ -56,12 +37,10 @@ const GALLERY = [
         </h1>
         <p class="body-font text-xl xl:text-2xl tracking-wide pb-6">
           Live bingsu station for weddings, corporate events, and
-          celebrations — starting from <span class="font-bold">RM2,500</span>.
+          celebrations — starting from <span class="font-bold">RM2,000</span>.
         </p>
         <a
-          :href="FORM_URL"
-          target="_blank"
-          rel="noreferrer"
+          href="#book"
           class="inline-block self-start bg-creamwhitebq text-darkorangebq font-semibold body-font px-8 py-4 rounded-full hover:bg-creamyellowbq transition-colors duration-200"
         >
           Enquire About Catering →
@@ -94,11 +73,19 @@ const GALLERY = [
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 body-font">
       <div class="bg-darkorangebq rounded-2xl p-8">
         <p class="font-semibold text-2xl xl:text-3xl pb-4 header-font">
-          Step 1 — Choose Your Size
+          Step 1 — Pick a Package
         </p>
-        <div v-for="size in SIZES" :key="size.label" class="pb-3">
-          <p class="font-semibold">{{ size.label }}</p>
-          <p class="text-sm opacity-80">{{ size.detail }}</p>
+        <div class="pb-3">
+          <p class="font-semibold">50 – 100 guests</p>
+          <p class="text-sm opacity-80">4 packages · RM2,000</p>
+        </div>
+        <div class="pb-3">
+          <p class="font-semibold">100 – 200 guests</p>
+          <p class="text-sm opacity-80">4 packages · RM2,500, mobile cart included</p>
+        </div>
+        <div class="pb-3">
+          <p class="font-semibold">200+ guests</p>
+          <p class="text-sm opacity-80">Custom quote</p>
         </div>
       </div>
 
@@ -107,6 +94,7 @@ const GALLERY = [
           Step 2 — Choose 1 Flavour
         </p>
         <p class="leading-relaxed">{{ FLAVOURS.join(" · ") }}</p>
+        <p class="text-sm opacity-80 pt-3">Add a 2nd flavour for RM250. Tiramisu has an extra charge.</p>
       </div>
 
       <div class="bg-darkorangebq rounded-2xl p-8">
@@ -114,6 +102,7 @@ const GALLERY = [
           Step 3 — Choose 3 Toppings
         </p>
         <p class="leading-relaxed">{{ TOPPINGS.join(" · ") }}</p>
+        <p class="text-sm opacity-80 pt-3">Extra toppings RM100 each.</p>
       </div>
     </div>
 
@@ -121,5 +110,35 @@ const GALLERY = [
       Perfect for corporate events, weddings, and celebrations. Reach out for
       add-on flavours or extended serving hours.
     </p>
+
+    <!-- How our catering works (video). Hidden until a video is set in catering-options.ts -->
+    <section v-if="youtubeEmbedUrl || CATERING_VIDEO_MP4" class="pt-24 max-w-4xl mx-auto">
+      <h2 class="header-font font-extrabold text-4xl sm:text-6xl pb-6 text-center">
+        See How It Works
+      </h2>
+      <div class="aspect-video rounded-2xl overflow-hidden bg-darkorangebq">
+        <iframe
+          v-if="youtubeEmbedUrl"
+          :src="youtubeEmbedUrl"
+          title="How Binq catering works"
+          class="w-full h-full"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+        <video v-else :src="CATERING_VIDEO_MP4" controls playsinline preload="metadata" class="w-full h-full object-cover"></video>
+      </div>
+    </section>
+
+    <!-- Booking form -->
+    <section id="book" class="pt-24 max-w-5xl mx-auto scroll-mt-24">
+      <h2 class="header-font font-extrabold text-4xl sm:text-6xl pb-3 text-center">
+        Book Your Event
+      </h2>
+      <p class="body-font text-lg text-center pb-10 opacity-90">
+        Tell us about your event and we'll get back to you with a quote.
+      </p>
+      <CateringBookingForm />
+    </section>
   </div>
 </template>
